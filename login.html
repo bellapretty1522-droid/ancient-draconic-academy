@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ancient Draconic Academy - Student Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<h1>🐉 Ancient Draconic Academy</h1>
+<h2>Student Portal</h2>
+<input type="email" id="email" placeholder="Enter your email">
+<input type="password" id="password" placeholder="Create your password">
+<button type="button" onclick="register()">Create Student Account</button>
+<button type="button" onclick="login()">Log In</button>
+<p id="message"></p>
+<p>Awaken the Language of Dragons</p>
+<script>
+const SUPABASE_URL = "https://wlrqokkqgezmweeihxnx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_aWjrWr5w6IRyi7FK_ALiWw_bou7oyrr";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);async function register() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
+
+  if (!email || password.length < 6) {
+    message.textContent = "Enter your email and a password of at least 6 characters.";
+    return;
+  }
+
+  message.textContent = "Creating your account...";
+
+  const { data, error } = await client.auth.signUp({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = "Account created! Please check your email to confirm.";
+}
+async function login() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
+
+  if (!email || !password) {
+    message.textContent = "Enter your email and password.";
+    return;
+  }
+
+  message.textContent = "Logging in...";
+
+  const { data, error } = await client.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = "Welcome back! You are logged in.";
+  window.location.href = "dashboard.html";
+}
+</script>
+</body>
+</html>
