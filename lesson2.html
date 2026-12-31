@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 2 - The Four Elements</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body {
+  background: #090909;
+  color: #f5e6b3;
+  font-family: Georgia, serif;
+  padding: 20px;
+}
+h1, h2, h3 {
+  color: #d4af37;
+}
+.card {
+  background: #17130a;
+  border: 1px solid #d4af37;
+  padding: 15px;
+  border-radius: 12px;
+  margin: 15px 0;
+}
+button {
+  background: #d4af37;
+  color: #090909;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🐉 Ancient Draconic Academy</h1>
+<h2>Lesson 2: The Four Elements</h2>
+<p>Awaken the Language of Dragons.</p>
+
+<div class="card">
+<h3>📜 New Vocabulary</h3>
+<p><b>Voth</b> — Fire (voth)</p>
+<p><b>Aqua</b> — Water (ah-kwah)</p>
+<p><b>Gron</b> — Earth (grohn)</p>
+<p><b>Ael</b> — Air (ayl)</p>
+</div>
+
+<div class="card">
+<h3>🔥 The Four Elements</h3>
+<p>Voth is fire.</p>
+<p>Aqua is water.</p>
+<p>Gron is earth.</p>
+<p>Ael is air.</p>
+</div>
+
+<div class="card">
+<h3>📖 Mini Dialogue</h3>
+<p>Dragon A: Zin, Kora!</p>
+<p>Dragon B: Zin! Voth and Aqua!</p>
+<p><b>Translation:</b></p>
+<p>Dragon A: Hello, friend!</p>
+<p>Dragon B: Hello! Fire and water!</p>
+</div>
+
+<div class="card">
+<h3>✍️ Practice Quiz</h3>
+<p>What does Voth mean?</p>
+<button onclick="checkAnswer('A')">A. Water</button>
+<button onclick="checkAnswer('B')">B. Fire</button>
+<button onclick="checkAnswer('C')">C. Earth</button>
+<p id="result"></p>
+</div>
+
+<script>
+function checkAnswer(answer) {
+  const result = document.getElementById("result");
+
+  if (answer === "B") {
+    result.textContent = "Correct! Well done, Dragon Student! 🐉";
+  } else {
+    result.textContent = "Not quite. Try again!";
+  }
+}
+</script>
+<div class="card">
+  <h3>🏆 Complete Lesson</h3>
+  <button onclick="completeLesson()">Complete Lesson</button>
+  <p id="completionMessage"></p>
+</div>
+<script>
+const SUPABASE_URL = "https://wlrqokkqgezmweeihxnx.supabase.co";
+const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function completeLesson() {
+  const { data, error } = await client.auth.getUser();
+
+  if (error || !data.user) {
+    alert("Please log in first.");
+    return;
+  }
+
+  const { error: saveError } = await client
+    .from("lesson_progress")
+    .upsert({
+      user_id: data.user.id,
+      lesson_id: "lesson-2",
+      completed: true,
+      completed_at: new Date().toISOString()
+    }, {
+      onConflict: "user_id,lesson_id"
+    });
+
+  if (saveError) {
+    alert(saveError.message);
+    return;
+  }
+
+  document.getElementById("completionMessage").textContent =
+    "Lesson 2 saved successfully! 🐉";
+}
+</script>
+</body>
+</html>
