@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard</title>
+<style>
+body {
+  background: #090909;
+  color: #f5d77a;
+  font-family: Georgia, serif;
+  padding: 20px;
+}
+
+h1, h2, h3 {
+  color: #d4af37;
+}
+
+button {
+  background: #d4af37;
+  color: #090909;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+p, li {
+  color: #f5e6b3;
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<h1>🐉 Ancient Draconic Academy</h1>
+<h2>Student Dashboard</h2>
+<hr style="border:1px solid #d4af37;">
+
+<div style="background:#17130a; border:1px solid #d4af37; padding:15px; border-radius:12px; margin:15px 0;">
+<h3>🐉 My Student Profile</h3>
+</div>
+<p>Welcome, Dragon Student!</p>
+<h3>My Student Profile</h3>
+<p>Username: <span id="studentName">Loading...</span></p>
+<p>Learning Level: Beginner</p>
+<div style="background:#17130a; border:1px solid #d4af37; padding:15px; border-radius:12px; margin:15px 0;">
+<h3>📜 My Lessons</h3>
+<ul>
+<li><a href="lesson1.html">Lesson 1: Greetings in Ancient Draconic</a></li>
+<li><a href="lesson2.html">Lesson 2: Meeting a Dragon</a></li>
+<li>Lesson 3: The Four Elements</li>
+</ul>
+</div>
+<div style="background:#17130a; border:1px solid #d4af37; padding:15px; border-radius:12px; margin:15px 0;">
+<h3>📊 My Learning Progress</h3>
+<p>Lessons completed: <span id="lessonsCompleted">0</span></p>
+<p>Quizzes completed: 0</p>
+<p>Achievements earned: 0</p>
+</div>
+<div style="background:#17130a; border:1px solid #d4af37; padding:15px; border-radius:12px; margin:15px 0;">
+<h3>🏆 My Achievements</h3>
+<p id="firstAchievement">🔒 First Lesson – Complete your first lesson.</p>
+<p id="dragonScholar">🔒 Dragon Scholar – Complete five lessons.</p>
+<p id="masterElements">🔒 Master of Elements – Complete the four elements lesson.</p>
+</div>
+<div style="background:#17130a; border:1px solid #d4af37; padding:15px; border-radius:12px; margin:15px 0;">
+<h3>🎓 My Certificates</h3>
+<p>Your certificates will appear here when you complete your courses.</p>
+</div>
+<button onclick="logout()">Log Out</button>
+<p>Awaken the Language of Dragons.</p>
+<script>
+const SUPABASE_URL = "https://wlrqokkqgezmweeihxnx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_aWjrWr5w6IRyi7FK_ALiWw_bou7oyrr";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+async function checkStudent() {
+  const { data, error } = await client.auth.getUser();
+
+  if (error || !data.user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  document.getElementById("studentName").textContent = data.user.email;
+}
+checkStudent();
+async function loadLearningProgress() {
+  const { data, error } = await client.auth.getUser();
+
+  if (error || !data.user) return;
+
+  const { count, error: progressError } = await client
+    .from("lesson_progress")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", data.user.id)
+    .eq("completed", true);
+
+  if (progressError) {
+    console.error(progressError.message);
+    return;
+  }
+
+  document.getElementById("lessonsCompleted").textContent = count ?? 0;
+  if (count >= 1) {
+  document.getElementById("firstAchievement").textContent =
+    "🥇 First Lesson – Unlocked! Congratulations, Dragon Student!";
+}
+
+if (count >= 5) {
+  document.getElementById("dragonScholar").textContent =
+    "🐉 Dragon Scholar – Unlocked! Congratulations!";
+}
+}
+
+loadLearningProgress();
+async function logout() {
+  const { error } = await client.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  window.location.href = "login.html";
+}
+</script>
+</body>
+</html>
