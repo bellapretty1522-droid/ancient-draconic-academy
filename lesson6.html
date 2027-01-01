@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 6 - The Dragon's Ancient Kingdom</title>
+
+<style>
+body {
+  background: #090909;
+  color: #f5e6b3;
+  font-family: Georgia, serif;
+  padding: 20px;
+  line-height: 1.6;
+}
+h1, h2, h3 {
+  color: #d4af37;
+}
+.card {
+  border: 1px solid #d4af37;
+  border-radius: 10px;
+  padding: 15px;
+  margin: 15px 0;
+}
+button {
+  background: #d4af37;
+  color: #090909;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🐉 Lesson 6: The Dragon's Ancient Kingdom</h1>
+
+<p>Welcome, Dragon Student! Today we explore the places and buildings of a legendary dragon kingdom.</p>
+
+<div class="card">
+<h2>1. New Vocabulary</h2>
+<p><strong>Thalor</strong> — Kingdom (THAH-lor)</p>
+<p><strong>Drakhar</strong> — Castle (DRAK-har)</p>
+<p><strong>Varen</strong> — Land (VAH-ren)</p>
+<p><strong>Korath</strong> — Throne (KOR-ath)</p>
+<p><em>These are invented words created for our fictional Ancient Draconic course.</em></p>
+</div>
+
+<div class="card">
+<h2>2. Sentence Practice</h2>
+<p><strong>Thalor Drakhar</strong> — Kingdom Castle.</p>
+<p><strong>Varen Thalor</strong> — Kingdom Land.</p>
+<p><strong>Korath Drakhar</strong> — Castle Throne.</p>
+<p><em>These are beginner vocabulary combinations, not yet formalized grammar rules.</em></p>
+</div>
+
+<div class="card">
+<h2>3. Mini Dialogue</h2>
+<p><strong>Dragon Student:</strong> Zin, Kora!</p>
+<p><strong>Friend:</strong> Zin!</p>
+<p><strong>Dragon Student:</strong> Thalor!</p>
+<p><strong>Friend:</strong> The kingdom!</p>
+<p><strong>Dragon Student:</strong> Drakhar!</p>
+<p><strong>Friend:</strong> The castle!</p>
+</div>
+
+<div class="card">
+<h2>4. Quick Quiz</h2>
+<p>What does <strong>Drakhar</strong> mean?</p>
+
+<label><input type="radio" name="quiz" value="Kingdom"> Kingdom</label><br>
+<label><input type="radio" name="quiz" value="Castle"> Castle</label><br>
+<label><input type="radio" name="quiz" value="Throne"> Throne</label><br>
+
+<button onclick="checkQuiz()">Check Answer</button>
+<p id="quizResult"></p>
+</div>
+
+<div class="card">
+<h2>5. Complete Your Lesson</h2>
+<p>When you have finished studying, save your progress below.</p>
+
+<button onclick="completeLesson()">Complete Lesson</button>
+<p id="completionMessage"></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://wlrqokkqgezmweeihxnx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_aWjrWr5w6IRyi7FK_ALiWw_bou7oyrr";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+function checkQuiz() {
+  const answer = document.querySelector('input[name="quiz"]:checked');
+
+  if (!answer) {
+    document.getElementById("quizResult").textContent =
+      "Please choose an answer first.";
+    return;
+  }
+
+  document.getElementById("quizResult").textContent =
+    answer.value === "Castle"
+      ? "Correct! Well done, Dragon Student! 🐉"
+      : "Not quite. Try again!";
+}
+
+async function completeLesson() {
+  const { data, error } = await client.auth.getUser();
+
+  if (error || !data.user) {
+    alert("Please log in first.");
+    return;
+  }
+
+  const { error: saveError } = await client
+    .from("lesson_progress")
+    .upsert({
+      user_id: data.user.id,
+      lesson_id: "lesson-6",
+      completed: true,
+      completed_at: new Date().toISOString()
+    }, {
+      onConflict: "user_id,lesson_id"
+    });
+
+  if (saveError) {
+    alert(saveError.message);
+    return;
+  }
+
+  document.getElementById("completionMessage").textContent =
+    "Lesson 6 saved successfully! 🐉";
+}
+</script>
+
+</body>
+</html>
