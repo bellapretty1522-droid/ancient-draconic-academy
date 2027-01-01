@@ -116,6 +116,18 @@ if (count >= 5) {
   document.getElementById("dragonScholar").textContent =
     "🐉 Dragon Scholar – Unlocked! Congratulations!";
 }
+const { data: elementLesson, error: elementError } = await client
+  .from("lesson_progress")
+  .select("id")
+  .eq("user_id", data.user.id)
+  .eq("lesson_id", "lesson-2")
+  .eq("completed", true)
+  .maybeSingle();
+
+if (!elementError && elementLesson) {
+  document.getElementById("masterElements").textContent =
+    "🔥 Master of Elements – Unlocked! Congratulations!";
+}
 }
 
 loadLearningProgress();
