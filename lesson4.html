@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 4 - The Four Elements of Dragonkind</title>
+
+<style>
+body {
+  background: #090909;
+  color: #f5e6b3;
+  font-family: Georgia, serif;
+  padding: 20px;
+  line-height: 1.6;
+}
+h1, h2, h3 {
+  color: #d4af37;
+}
+.card {
+  border: 1px solid #d4af37;
+  border-radius: 10px;
+  padding: 15px;
+  margin: 15px 0;
+}
+button {
+  background: #d4af37;
+  color: #090909;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🐉 Lesson 4: The Four Elements of Dragonkind</h1>
+
+<p>Welcome, Dragon Student! Today we practise the four elements in our fictional Ancient Draconic teaching language.</p>
+
+<div class="card">
+<h2>1. Vocabulary Revision</h2>
+<p><strong>Voth</strong> — Fire (voth)</p>
+<p><strong>Aqua</strong> — Water (ah-kwah)</p>
+<p><strong>Gron</strong> — Earth (grohn)</p>
+<p><strong>Ael</strong> — Air (ayl)</p>
+</div>
+
+<div class="card">
+<h2>2. New Sentence Patterns</h2>
+<p><strong>Voth is strong.</strong> — The fire is strong.</p>
+<p><strong>Aqua is calm.</strong> — The water is calm.</p>
+<p><strong>Gron is firm.</strong> — The earth is firm.</p>
+<p><strong>Ael is free.</strong> — The air is free.</p>
+<p><em>Teaching note: These English sentence patterns are practice translations. We will formalize their Ancient Draconic grammar as the course develops.</em></p>
+</div>
+
+<div class="card">
+<h2>3. Mini Dialogue</h2>
+<p><strong>Dragon Student:</strong> Zin, Kora!</p>
+<p><strong>Friend:</strong> Zin!</p>
+<p><strong>Dragon Student:</strong> Voth, Aqua, Gron, Ael!</p>
+<p><strong>Friend:</strong> The four elements!</p>
+</div>
+
+<div class="card">
+<h2>4. Quick Quiz</h2>
+<p>What does <strong>Gron</strong> mean?</p>
+
+<label><input type="radio" name="quiz" value="Fire"> Fire</label><br>
+<label><input type="radio" name="quiz" value="Earth"> Earth</label><br>
+<label><input type="radio" name="quiz" value="Air"> Air</label><br>
+
+<button onclick="checkQuiz()">Check Answer</button>
+<p id="quizResult"></p>
+</div>
+
+<div class="card">
+<h2>5. Complete Your Lesson</h2>
+<p>When you have finished studying, tap the button below to save your progress.</p>
+
+<button onclick="completeLesson()">Complete Lesson</button>
+<p id="completionMessage"></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://wlrqokkqgezmweeihxnx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_aWjrWr5w6IRyi7FK_ALiWw_bou7oyrr";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+function checkQuiz() {
+  const answer = document.querySelector('input[name="quiz"]:checked');
+
+  if (!answer) {
+    document.getElementById("quizResult").textContent =
+      "Please choose an answer first.";
+    return;
+  }
+
+  document.getElementById("quizResult").textContent =
+    answer.value === "Earth"
+      ? "Correct! Well done, Dragon Student! 🐉"
+      : "Not quite. Try again!";
+}
+
+async function completeLesson() {
+  const { data, error } = await client.auth.getUser();
+
+  if (error || !data.user) {
+    alert("Please log in first.");
+    return;
+  }
+
+  const { error: saveError } = await client
+    .from("lesson_progress")
+    .upsert({
+      user_id: data.user.id,
+      lesson_id: "lesson-4",
+      completed: true,
+      completed_at: new Date().toISOString()
+    }, {
+      onConflict: "user_id,lesson_id"
+    });
+
+  if (saveError) {
+    alert(saveError.message);
+    return;
+  }
+
+  document.getElementById("completionMessage").textContent =
+    "Lesson 4 saved successfully! 🐉";
+}
+</script>
+
+</body>
+</html>
