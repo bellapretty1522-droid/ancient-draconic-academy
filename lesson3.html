@@ -1,1 +1,132 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 3 - The Dragon's First Conversation</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body {
+  background: #090909;
+  color: #f5e6b3;
+  font-family: Georgia, serif;
+  padding: 20px;
+}
+h1, h2, h3 { color: #d4af37; }
+.card {
+  background: #17130a;
+  border: 1px solid #d4af37;
+  padding: 15px;
+  border-radius: 12px;
+  margin: 15px 0;
+}
+button {
+  background: #d4af37;
+  color: #090909;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  margin: 5px;
+}
+</style>
+</head>
+<body>
+
+<h1>🐉 Ancient Draconic Academy</h1>
+<h2>Lesson 3: The Dragon's First Conversation</h2>
+<p>Awaken the Language of Dragons.</p>
+
+<div class="card">
+<h3>📜 New Vocabulary</h3>
+<p><b>Fen</b> — I / Me (fen)</p>
+<p><b>Dovah</b> — Dragon (doh-vah)</p>
+<p><b>Kora</b> — Friend (koh-rah)</p>
+<p><b>Zin</b> — Hello (zin)</p>
+</div>
+
+<div class="card">
+<h3>🐉 Building a Sentence</h3>
+<p><b>Fen Dovah.</b></p>
+<p>Translation: I am a dragon.</p>
+<p>This is an invented beginner teaching convention for our fictional language.</p>
+</div>
+
+<div class="card">
+<h3>📖 Mini Conversation</h3>
+<p><b>Dragon A:</b> Zin, Kora!</p>
+<p><b>Dragon B:</b> Zin!</p>
+<p><b>Dragon A:</b> Fen Dovah.</p>
+<p><b>Translations:</b></p>
+<p>Dragon A: Hello, friend!</p>
+<p>Dragon B: Hello!</p>
+<p>Dragon A: I am a dragon.</p>
+</div>
+
+<div class="card">
+<h3>✍️ Practice Quiz</h3>
+<p>What does Dovah mean?</p>
+<button onclick="checkAnswer('A')">A. Fire</button>
+<button onclick="checkAnswer('B')">B. Dragon</button>
+<button onclick="checkAnswer('C')">C. Water</button>
+<p id="result"></p>
+</div>
+
+<div class="card">
+<h3>🏆 Complete Lesson</h3>
+<button onclick="completeLesson()">Complete Lesson</button>
+<p id="completionMessage"></p>
+</div>
+
+<script>
+const SUPABASE_URL = "https://wlrqokkqgezmweeihxnx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_aWjrWr5w6IRyi7FK_ALiWw_bou7oyrr";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+function checkAnswer(answer) {
+  const result = document.getElementById("result");
+
+  if (answer === "B") {
+    result.textContent = "Correct! Well done, Dragon Student! 🐉";
+  } else {
+    result.textContent = "Not quite. Try again!";
+  }
+}
+
+async function completeLesson() {
+  const { data, error } = await client.auth.getUser();
+
+  if (error || !data.user) {
+    alert("Please log in first.");
+    return;
+  }
+
+  const { error: saveError } = await client
+    .from("lesson_progress")
+    .upsert({
+      user_id: data.user.id,
+      lesson_id: "lesson-3",
+      completed: true,
+      completed_at: new Date().toISOString()
+    }, {
+      onConflict: "user_id,lesson_id"
+    });
+
+  if (saveError) {
+    alert(saveError.message);
+    return;
+  }
+
+  document.getElementById("completionMessage").textContent =
+    "Lesson 3 saved successfully! 🐉";
+}
+</script>
+
+</body>
+</html>
+
